@@ -4,7 +4,7 @@ services:
     image: quantum-safe-cryptography-toolkit:latest
     container_name: qsc-toolkit
     ports:
-      - "8000:8000"
+      - "8000:7860"
     volumes:
       - .:/app
     environment:
