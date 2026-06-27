@@ -1,4 +1,15 @@
+---
+title: Quantum Research
+emoji: 🔐
+colorFrom: indigo
+colorTo: purple
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # Post-Quantum Cryptographic Migration Portal
+
 
 A research-oriented cryptographic evaluation engine and dashboard designed to analyze key size overheads, evaluate transaction latencies, and simulate post-quantum cryptography (PQC) migration pathways. This portal compares NIST-standardized lattice-based algorithms against legacy classical primitives.
 
