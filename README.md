@@ -10,6 +10,8 @@ pinned: false
 
 # Post-Quantum Cryptographic Migration Portal
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Hugging%20Face%20Spaces-blue)](https://huggingface.co/spaces/itsmevikashkumarsingh/quantum-research)
+[![Web Portal](https://img.shields.io/badge/Web%20Portal-Direct%20Link-green)](https://itsmevikashkumarsingh-quantum-research.hf.space)
 
 A research-oriented cryptographic evaluation engine and dashboard designed to analyze key size overheads, evaluate transaction latencies, and simulate post-quantum cryptography (PQC) migration pathways. This portal compares NIST-standardized lattice-based algorithms against legacy classical primitives.
 
