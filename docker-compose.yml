@@ -1,0 +1,12 @@
+services:
+  toolkit:
+    build: .
+    image: quantum-safe-cryptography-toolkit:latest
+    container_name: qsc-toolkit
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1

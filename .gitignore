@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Environments
+.env
+.venv/
+venv/
+ENV/
+
+# Project specific static generated plots
+src/visualization/static/*.png
+
+# OS specific files
+.DS_Store
+Thumbs.db

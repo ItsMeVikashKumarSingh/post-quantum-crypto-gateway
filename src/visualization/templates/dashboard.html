@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cryptographic Migration Portal - Compare NIST post-quantum (ML-KEM, ML-DSA) and classical algorithms (RSA, ECC) in real-time.">
+    <title>Post-Quantum Cryptographic Migration Portal</title>
+    
+    <!-- Google Fonts & FontAwesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --panel-bg: rgba(17, 24, 39, 0.7);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-active: rgba(99, 102, 241, 0.4);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --accent-primary: #4f46e5; /* Deep Indigo */
+            --accent-cyber: #0891b2; /* Cyber Cyan */
+            --accent-success: #059669; /* Emerald */
+            --accent-warning: #d97706; /* Amber */
+            --accent-danger: #e11d48; /* Rose */
+            --font-main: 'Inter', sans-serif;
+            --font-title: 'Outfit', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --radius-lg: 12px;
+            --radius-md: 6px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                linear-gradient(to right, rgba(99, 102, 241, 0.015) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(99, 102, 241, 0.015) 1px, transparent 1px);
+            background-size: 50px 50px;
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            line-height: 1.5;
+            padding-bottom: 60px;
+        }
+
+        /* Subtle glow overlays */
+        .ambient-glow {
+            position: absolute;
+            width: 800px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(79, 70, 229, 0.05) 0%, transparent 70%);
+            z-index: -1;
+            filter: blur(60px);
+            pointer-events: none;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        /* Rebuilt Clean Corporate Navbar */
+        nav.navbar {
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(11, 15, 25, 0.8);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 18px 0;
+            margin-bottom: 40px;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-logo i {
+            color: var(--accent-cyber);
+            font-size: 20px;
+        }
+
+        .nav-logo span {
+            font-family: var(--font-title);
+            font-weight: 600;
+            font-size: 18px;
+            letter-spacing: 0.5px;
+            background: linear-gradient(to right, #ffffff, #93c5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 24px;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: color 0.2s;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--text-primary);
+        }
+
+        /* Page Layout Header */
+        .page-header {
+            margin-bottom: 35px;
+        }
+
+        .page-header h1 {
+            font-family: var(--font-title);
+            font-weight: 600;
+            font-size: 32px;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: var(--text-secondary);
+            font-size: 15px;
+            max-width: 800px;
+        }
+
+        /* Tab Layout Rebuild */
+        .tab-bar {
+            display: flex;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            padding: 4px;
+            border-radius: var(--radius-md);
+            margin-bottom: 30px;
+            width: fit-content;
+        }
+
+        .tab-trigger {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-family: var(--font-main);
+            font-size: 13px;
+            font-weight: 500;
+            padding: 8px 20px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .tab-trigger:hover {
+            color: var(--text-primary);
+        }
+
+        .tab-trigger.active {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: paneFadeIn 0.3s ease;
+        }
+
+        @keyframes paneFadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Grid */
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 968px) {
+            .layout-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Panel Rebuild */
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            backdrop-filter: blur(16px);
+        }
+
+        .panel-heading {
+            font-family: var(--font-title);
+            font-size: 18px;
+            font-weight: 500;
+            color: #ffffff;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        .panel-heading i {
+            color: var(--accent-cyber);
+            font-size: 16px;
+        }
+
+        /* Form Controls Styling - Including Select Option fixes */
+        .control-group {
+            margin-bottom: 24px;
+        }
+
+        .control-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Custom dropdown arrow to prevent default browser inconsistencies */
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            background-size: 14px;
+            padding-right: 44px !important;
+        }
+
+        select, input[type="text"] {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            font-size: 14px;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        select:focus, input[type="text"]:focus {
+            border-color: var(--border-active);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        /* Fix option list white background by locking styling */
+        select option {
+            background-color: #0f172a;
+            color: var(--text-primary);
+            padding: 12px;
+        }
+
+        /* Clean Technical Buttons */
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: var(--accent-primary);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            font-family: var(--font-main);
+            font-weight: 500;
+            font-size: 13px;
+            padding: 12px 24px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-action:hover {
+            background: #4338ca;
+            border-color: var(--border-active);
+        }
+
+        .btn-action-sec {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .btn-action-sec:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+        }
+
+        .btn-action:disabled, .btn-action-sec:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* Result Panel Components */
+        .sandbox-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            min-height: 250px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .sandbox-placeholder i {
+            font-size: 32px;
+            margin-bottom: 16px;
+            color: rgba(255, 255, 255, 0.05);
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .meta-stat {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            border-radius: var(--radius-md);
+        }
+
+        .meta-stat-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .meta-stat-value {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .bar-visualizer {
+            margin-top: 15px;
+        }
+
+        .bar-visualizer-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .bar-bg {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: var(--accent-cyber);
+            width: 0%;
+            transition: width 0.5s ease-out;
+        }
+
+        .hex-terminal {
+            background: #05070c;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: #10b981;
+            margin-top: 15px;
+            max-height: 150px;
+            overflow-y: auto;
+            word-break: break-all;
+            position: relative;
+        }
+
+        .hex-terminal-tag {
+            position: absolute;
+            top: 8px;
+            right: 12px;
+            font-size: 9px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        /* Real-Time activity log console */
+        .console-log-panel {
+            background: #04060a;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .console-log-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .console-log-body {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: #94a3b8;
+            max-height: 160px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .log-entry {
+            display: flex;
+            gap: 10px;
+        }
+
+        .log-time {
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .log-text {
+            word-break: break-all;
+        }
+
+        .log-text.success { color: var(--accent-success); }
+        .log-text.info { color: #60a5fa; }
+        .log-text.cmd { color: var(--accent-cyber); }
+
+        /* Benchmarking Center Rebuild */
+        .bench-metrics-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .bench-metric-card {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            text-align: center;
+        }
+
+        .bench-metric-num {
+            font-family: var(--font-title);
+            font-size: 24px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+
+        .bench-metric-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .chart-box {
+            background: rgba(0, 0, 0, 0.15);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            min-height: 380px;
+            position: relative;
+        }
+
+        .chart-toggle-bar {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 20px;
+        }
+
+        .chart-toggle-btn {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border-color);
+            padding: 6px 14px;
+            border-radius: 4px;
+            color: var(--text-secondary);
+            font-size: 12px;
+            cursor: pointer;
+            font-family: var(--font-main);
+            transition: all 0.2s;
+        }
+
+        .chart-toggle-btn.active {
+            background: rgba(255,255,255,0.08);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .matplotlib-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 968px) {
+            .matplotlib-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .matplotlib-figure {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            background: #000;
+        }
+
+        .matplotlib-figure img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Table styles */
+        .table-panel {
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            background: rgba(17, 24, 39, 0.3);
+            margin-top: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.02);
+            font-family: var(--font-main);
+            font-weight: 500;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border-color);
+            color: #ffffff;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.005);
+        }
+
+        .code-tag {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--accent-cyber);
+            background: rgba(8, 145, 178, 0.08);
+            border: 1px solid rgba(8, 145, 178, 0.15);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .code-tag.classical {
+            color: #818cf8;
+            background: rgba(129, 140, 248, 0.08);
+            border-color: rgba(129, 140, 248, 0.15);
+        }
+
+        .tag-category {
+            font-size: 10px;
+            text-transform: uppercase;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        .tag-category.kem {
+            background: rgba(59, 130, 246, 0.08);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.15);
+        }
+
+        .tag-category.sig {
+            background: rgba(236, 72, 153, 0.08);
+            color: #ec4899;
+            border: 1px solid rgba(236, 72, 153, 0.15);
+        }
+
+        /* Loading Engine */
+        .spinner-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(11, 15, 25, 0.9);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            z-index: 10;
+            border-radius: var(--radius-lg);
+        }
+
+        .spinner-ring {
+            width: 40px;
+            height: 40px;
+            border: 2px solid rgba(99, 102, 241, 0.1);
+            border-top: 2px solid var(--accent-cyber);
+            border-radius: 50%;
+            animation: rotate-loader 0.8s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes rotate-loader {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Info Framework styles */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        .info-panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 30px;
+        }
+
+        .info-panel h3 {
+            font-family: var(--font-title);
+            font-size: 18px;
+            font-weight: 500;
+            color: #ffffff;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-panel h3 i {
+            color: var(--accent-cyber);
+        }
+
+        .info-panel ul {
+            list-style: none;
+        }
+
+        .info-panel li {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 14px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .info-panel li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--accent-primary);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-glow"></div>
+
+    <!-- Navigation Bar Rebuild -->
+    <nav class="navbar" aria-label="Main Navigation">
+        <div class="container nav-container">
+            <div class="nav-logo">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>POST-QUANTUM CRYPTOGRAPHIC GATEWAY</span>
+            </div>
+            <div class="nav-links">
+                <a href="https://csrc.nist.gov/projects/post-quantum-cryptography" target="_blank" class="nav-link">NIST PQC project</a>
+                <a href="/docs" target="_blank" class="nav-link">API docs</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Dashboard Header -->
+        <header class="page-header">
+            <h1>Cryptographic Migration Management Platform</h1>
+            <p>
+                Analyze key size overheads, evaluate cryptographic transaction speeds, and test NIST-finalized lattice algorithms (FIPS 203 ML-KEM and FIPS 204 ML-DSA) under interbank migration frameworks.
+            </p>
+        </header>
+
+        <!-- View Tabs Bar -->
+        <div class="tab-bar" aria-label="Select View Mode">
+            <button class="tab-trigger active" onclick="switchTab('playground')" id="btn-playground">Operational Sandbox</button>
+            <button class="tab-trigger" onclick="switchTab('benchmark')" id="btn-benchmark">Performance Analytics</button>
+            <button class="tab-trigger" onclick="switchTab('education')" id="btn-education">Migration Reference Standards</button>
+        </div>
+
+        <!-- TAB 1: OPERATIONAL PLAYGROUND -->
+        <div id="tab-playground" class="tab-content active">
+            <div class="layout-grid">
+                <!-- Cryptographic Parameter Settings -->
+                <div class="panel">
+                    <h2 class="panel-heading"><i class="fa-solid fa-sliders"></i>Configuration & Key Generation</h2>
+                    
+                    <div class="control-group">
+                        <label for="keygen-algo" class="control-label">Target Cryptographic Algorithm</label>
+                        <select id="keygen-algo" onchange="updateKeygenDescription()">
+                            <option value="rsa2048">RSA-2048 (Classical Asymmetric Factorization)</option>
+                            <option value="rsa4096">RSA-4096 (Classical Strong Factorization)</option>
+                            <option value="ecc_p256">ECC-P256 (Classical Elliptic Curve Secp256r1)</option>
+                            <option value="ecc_p384">ECC-P384 (Classical Elliptic Curve Secp384r1)</option>
+                            <option value="ml_kem_768">ML-KEM-768 (Module-Lattice Key Encapsulation)</option>
+                            <option value="ml_kem_1024">ML-KEM-1024 (Module-Lattice Key Encapsulation High-Sec)</option>
+                            <option value="ml_dsa_65">ML-DSA-65 (Module-Lattice Signature Algorithm)</option>
+                            <option value="ml_dsa_87">ML-DSA-87 (Module-Lattice Signature Algorithm High-Sec)</option>
+                        </select>
+                    </div>
+
+                    <div id="algo-description" style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px; min-height: 40px;">
+                        Generates a standard RSA-2048 keypair. Very common in classical systems, but fully vulnerable to Shor's algorithm.
+                    </div>
+
+                    <button class="btn-action" onclick="generateKeys()" id="generateBtn">
+                        Generate Keypair
+                    </button>
+
+                    <div id="keygen-results" style="display: none; margin-top: 30px;">
+                        <h3 style="font-size: 12px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; margin-bottom: 15px; color: var(--text-muted);">Key Properties</h3>
+                        
+                        <div class="bar-visualizer">
+                            <div class="bar-visualizer-info">
+                                <span>Public Key Size</span>
+                                <span id="pub-key-size-label" style="font-family: var(--font-mono);">0 Bytes</span>
+                            </div>
+                            <div class="bar-bg">
+                                <div class="bar-fill" id="pub-key-bar"></div>
+                            </div>
+                        </div>
+
+                        <div class="bar-visualizer">
+                            <div class="bar-visualizer-info">
+                                <span>Private Key Size</span>
+                                <span id="priv-key-size-label" style="font-family: var(--font-mono);">0 Bytes</span>
+                            </div>
+                            <div class="bar-bg">
+                                <div class="bar-fill" id="priv-key-bar"></div>
+                            </div>
+                        </div>
+
+                        <div class="meta-grid">
+                            <div class="meta-stat">
+                                <div class="meta-stat-label">Generation Speed</div>
+                                <div class="meta-stat-value" id="keygen-latency" style="color: var(--accent-success);">0.00 ms</div>
+                            </div>
+                            <div class="meta-stat">
+                                <div class="meta-stat-label">Security Class</div>
+                                <div class="meta-stat-value" id="security-class-label" style="color: var(--accent-cyber);">Classical</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sandbox Transaction Execution -->
+                <div class="panel" id="sandbox-card">
+                    <h2 class="panel-heading"><i class="fa-solid fa-code-fork"></i>Interactive Operation Console</h2>
+                    
+                    <div id="sandbox-initial-message" class="sandbox-placeholder">
+                        <i class="fa-solid fa-network-wired"></i>
+                        <p style="font-size:14px;">Generate an active keypair configuration to execute test transactions.</p>
+                    </div>
+
+                    <!-- KEM Panel -->
+                    <div id="kem-sandbox" style="display: none;">
+                        <div class="control-group">
+                            <label class="control-label">Key Encapsulation Exchange (KEM)</label>
+                            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px;">
+                                Simulate a secure key exchange handshake. Encapsulation derives and seals a shared symmetric secret under the active public key.
+                            </p>
+                        </div>
+                        
+                        <div style="display: flex; gap: 15px; margin-bottom: 25px;">
+                            <button class="btn-action" onclick="runEncapsulation()" id="encapBtn">
+                                Encapsulate Shared Key
+                            </button>
+                            <button class="btn-action btn-action-sec" onclick="runDecapsulation()" id="decapBtn" disabled>
+                                Decapsulate Shared Key
+                            </button>
+                        </div>
+
+                        <div id="kem-output" style="display: none;">
+                            <div style="margin-bottom: 8px; font-size: 12px;">
+                                <span style="font-weight: 500; color: var(--text-primary);">Asymmetric Ciphertext Payload</span>
+                            </div>
+                            <div class="hex-terminal">
+                                <div class="hex-terminal-tag" id="ct-size-tag">0 Bytes</div>
+                                <div id="ciphertext-output" style="padding-top: 10px;"></div>
+                            </div>
+
+                            <div style="margin-top: 20px; margin-bottom: 8px; font-size: 12px;">
+                                <span style="font-weight: 500; color: var(--text-primary);">Negotiated Shared Secret (Derived SHA-256)</span>
+                            </div>
+                            <div class="hex-terminal" style="color: #60a5fa;">
+                                <div class="hex-terminal-tag">Symmetric Secret</div>
+                                <div id="secret-output" style="padding-top: 10px;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Signatures Panel -->
+                    <div id="sig-sandbox" style="display: none;">
+                        <div class="control-group">
+                            <label for="sig-message" class="control-label">Payload to Sign</label>
+                            <input type="text" id="sig-message" value=" RBI Transaction - Origin: 9918231 - Amount: 1,200,000 INR">
+                        </div>
+
+                        <div style="display: flex; gap: 15px; margin-bottom: 25px;">
+                            <button class="btn-action" onclick="runSigning()" id="signBtn">
+                                Generate Digital Signature
+                            </button>
+                            <button class="btn-action btn-action-sec" onclick="runVerification()" id="verifyBtn" disabled>
+                                Verify Payload Integrity
+                            </button>
+                        </div>
+
+                        <div id="sig-output" style="display: none;">
+                            <div style="margin-bottom: 8px; font-size: 12px;">
+                                <span style="font-weight: 500; color: var(--text-primary);">Cryptographic Authentication Signature</span>
+                            </div>
+                            <div class="hex-terminal">
+                                <div class="hex-terminal-tag" id="sig-size-tag">0 Bytes</div>
+                                <div id="signature-output" style="padding-top: 10px;"></div>
+                            </div>
+
+                            <div id="verification-result-box" style="display: none; margin-top: 20px; padding: 15px; border-radius: var(--radius-md); font-size: 13px; font-family: var(--font-mono); text-align: center; border: 1px solid var(--border-color);">
+                                <span id="verification-text"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Unified Activity Console Log -->
+            <div class="console-log-panel">
+                <div class="console-log-header">
+                    <span>Cryptographic Engine Audit Trail</span>
+                    <span>Status: Engine Active</span>
+                </div>
+                <div class="console-log-body" id="consoleLog">
+                    <div class="log-entry">
+                        <span class="log-time">[12:00:00]</span>
+                        <span class="log-text info">Initializing cryptographic subsystem. LibOQS compiled version: 0.10.0</span>
+                    </div>
+                    <div class="log-entry">
+                        <span class="log-time">[12:00:00]</span>
+                        <span class="log-text success">Lattice structures and NTT polynomial accelerators loaded successfully. System ready.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: PERFORMANCE ANALYTICS -->
+        <div id="tab-benchmark" class="tab-content">
+            <div class="panel">
+                <div class="benchmark-hero">
+                    <div>
+                        <h2 class="panel-heading" style="border:none; padding-bottom:0; margin-bottom:10px;"><i class="fa-solid fa-chart-line"></i>Automated Benchmarking Suite</h2>
+                        <p style="color: var(--text-secondary); font-size:14px;">Trigger parallel iteration benchmarks in the C-extension library to test latency and size distributions.</p>
+                    </div>
+                    <div class="controls-inline" style="margin-top: 15px;">
+                        <div style="display: inline-flex; gap: 12px; align-items:center;">
+                            <select id="benchmark-iterations" style="width: auto; min-width: 180px;">
+                                <option value="10">10 Runs (Quick Scan)</option>
+                                <option value="50" selected>50 Runs (Balanced)</option>
+                                <option value="150">150 Runs (Highly Accurate)</option>
+                                <option value="300">300 Runs (Stress Test)</option>
+                            </select>
+                            <button class="btn-action" onclick="executeBenchmarkSuite()" id="runBenchmarkBtn">
+                                Start Benchmark Runs
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="position: relative; min-height: 450px;">
+                    <!-- Loading overlay -->
+                    <div class="spinner-overlay" id="benchmarkLoader">
+                        <div class="spinner-ring"></div>
+                        <h3 style="color:#ffffff; font-weight:500;">Running Benchmarks inside Cryptographic Engine...</h3>
+                        <p style="color: var(--text-muted); margin-top: 6px; font-size:13px;">Executing multi-pass tests of keygen, encryption, decapsulation and signatures</p>
+                    </div>
+
+                    <!-- Welcome Screen for Benchmarks -->
+                    <div id="benchmark-welcome" class="sandbox-placeholder" style="height: 380px;">
+                        <i class="fa-solid fa-square-poll-vertical"></i>
+                        <p style="font-size:14px; max-width:500px;">Click 'Start Benchmark Runs' to collect cryptographic performance data and compile comparison graphics.</p>
+                    </div>
+
+                    <div id="benchmark-results-container" style="display: none;">
+                        <!-- Highlight metrics row -->
+                        <div class="bench-metrics-row">
+                            <div class="bench-metric-card">
+                                <div class="bench-metric-num" id="metric-pqc-speedup" style="color: var(--accent-success);">--</div>
+                                <div class="bench-metric-label">KeyGen Speedup (PQC vs RSA)</div>
+                            </div>
+                            <div class="bench-metric-card">
+                                <div class="bench-metric-num" id="metric-size-overhead" style="color: var(--accent-danger);">--</div>
+                                <div class="bench-metric-label">Avg KEM Key Size Factor</div>
+                            </div>
+                            <div class="bench-metric-card">
+                                <div class="bench-metric-num" id="metric-fastest-kem" style="color: var(--accent-cyber);">--</div>
+                                <div class="bench-metric-label">Fastest Encapsulation Algorithm</div>
+                            </div>
+                        </div>
+
+                        <!-- Plot Selectors -->
+                        <div class="chart-toggle-bar">
+                            <button class="chart-toggle-btn active" onclick="switchChartTab('interactive-charts')" id="btn-chart-int">Interactive Charts</button>
+                            <button class="chart-toggle-btn" onclick="switchChartTab('matplotlib-plots')" id="btn-chart-mat">Static Compilation (Matplotlib)</button>
+                        </div>
+
+                        <!-- Live JS Charts -->
+                        <div id="chart-interactive-charts" class="chart-content active">
+                            <div class="chart-grid">
+                                <div class="chart-box">
+                                    <canvas id="js-keysizes-chart"></canvas>
+                                </div>
+                                <div class="chart-box">
+                                    <canvas id="js-keygen-chart"></canvas>
+                                </div>
+                                <div class="chart-box">
+                                    <canvas id="js-operations-chart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Matplotlib Generated PNG Plots -->
+                        <div id="chart-matplotlib-plots" class="chart-content" style="display: none;">
+                            <div class="matplotlib-container">
+                                <div class="matplotlib-figure">
+                                    <h4 style="padding:15px; font-size:12px; font-weight:600; text-transform:uppercase; color: var(--text-secondary); border-bottom:1px solid var(--border-color);">Physical Key Size Comparison</h4>
+                                    <img id="mat-keysizes-img" src="" alt="Key size overhead visualization">
+                                </div>
+                                <div class="matplotlib-figure">
+                                    <h4 style="padding:15px; font-size:12px; font-weight:600; text-transform:uppercase; color: var(--text-secondary); border-bottom:1px solid var(--border-color);">Key Generation Speeds</h4>
+                                    <img id="mat-keygen-img" src="" alt="Key gen speed comparison">
+                                </div>
+                            </div>
+                            <div class="matplotlib-container" style="grid-template-columns: 1fr; margin-top: 25px;">
+                                <div class="matplotlib-figure">
+                                    <h4 style="padding:15px; font-size:12px; font-weight:600; text-transform:uppercase; color: var(--text-secondary); border-bottom:1px solid var(--border-color);">Operation Speeds Comparison</h4>
+                                    <img id="mat-ops-img" src="" alt="Asymmetric transaction speed comparison">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Metrics Tabular Data -->
+                        <div class="table-panel">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Cryptographic Scheme</th>
+                                        <th>Scheme Category</th>
+                                        <th>KeyGen Latency</th>
+                                        <th>Encrypt / Sign</th>
+                                        <th>Decrypt / Verify</th>
+                                        <th>Public Key size</th>
+                                        <th>Private Key size</th>
+                                        <th>Ciphertext/Sig size</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="benchmark-table-body">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: MIGRATION & THEORY HUB -->
+        <div id="tab-education" class="tab-content">
+            <div class="info-grid">
+                <!-- Panel 1 -->
+                <div class="info-panel">
+                    <h3><i class="fa-solid fa-microchip"></i>Mathematical Foundations</h3>
+                    <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 16px;">
+                        Post-Quantum algorithms depend on computational problems that remain secure against quantum computing models:
+                    </p>
+                    <ul>
+                        <li><strong>Lattice Math (LWE/M-LWE):</strong> Operations rely on addition and rounding in multi-dimensional vector spaces. These schemes are computationally efficient as they bypass heavy integer exponentiation in favor of fast polynomial modular arithmetic.</li>
+                        <li><strong>Shor's Threat:</strong> Classical schemes (RSA, ECC) are vulnerable because a quantum computer running Shor's algorithm can calculate integer factors and discrete logs in polynomial time.</li>
+                        <li><strong>Agility & Structuring:</strong> Enterprise frameworks must implement hybrid encapsulation protocols (e.g., merging ECC X25519 with ML-KEM) to prevent compromise if mathematical assumptions change.</li>
+                    </ul>
+                </div>
+                
+                <!-- Panel 2 -->
+                <div class="info-panel">
+                    <h3><i class="fa-solid fa-code"></i>NIST Migration Standards</h3>
+                    <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 16px;">
+                        NIST finalized the primary post-quantum standards in August 2024:
+                    </p>
+                    <ul>
+                        <li><strong>ML-KEM (FIPS 203):</strong> Standardized Module-Lattice Key Encapsulation. Designed to replace DH/ECDH key agreement schemes for secure channel handshakes.</li>
+                        <li><strong>ML-DSA (FIPS 204):</strong> Standardized Module-Lattice Digital Signature Algorithm. Provides source verification and transaction signing to replace RSA and ECDSA.</li>
+                        <li><strong>Migration Overhead:</strong> PQC algorithms require significantly larger public/private key pairs and signatures, demanding adaptations in network protocols, MTU sizing, and storage systems.</li>
+                    </ul>
+                </div>
+
+                <!-- Panel 3 -->
+                <div class="info-panel">
+                    <h3><i class="fa-solid fa-vault"></i>Financial System Integration</h3>
+                    <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 16px;">
+                        Implications for financial systems, transaction processing, and ledger security:
+                    </p>
+                    <ul>
+                        <li><strong>Store Now Decrypt Later (SNDL):</strong> Sensitive communications, historical banking logs, and customer identity vaults must be protected with quantum-safe KEM keys immediately to mitigate data harvesting risks.</li>
+                        <li><strong>Interbank Settlement Networks:</strong> Real-time systems (RTGS/NEFT) and global payment networks must support hybrid handshakes to preserve communication integrity.</li>
+                        <li><strong>High-Speed Transaction Signing:</strong> Lattice signatures are fast, but their large payload sizes (e.g., ~3.3 KB for ML-DSA-65) require optimizations in processing paths.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Scripting for UI and APIs -->
+    <script>
+        // Global State
+        let generatedKeypair = null;
+        let lastSelectedAlgo = "";
+        let encapsulatedSecret = null;
+        let signedMessage = null;
+        
+        let keysizesChart = null;
+        let keygenChart = null;
+        let operationsChart = null;
+
+        // Description mapping
+        const algoDescriptions = {
+            "rsa2048": "RSA key pair with 2048-bit modulus. Standard classical encryption. Fully vulnerable to factorization attacks using Shor's algorithm.",
+            "rsa4096": "RSA key pair with 4096-bit modulus. Strong classical security. However, fully vulnerable to factorization attacks using Shor's algorithm.",
+            "ecc_p256": "NIST Secp256r1 elliptic curve key pair. Extremely small keys, highly optimized in modern networks, but fully vulnerable to Shor's algorithm.",
+            "ecc_p384": "NIST Secp384r1 elliptic curve key pair. Classical high-security parameter set, fully vulnerable to Shor's algorithm.",
+            "ml_kem_768": "Module-Lattice Key Encapsulation Mechanism (ML-KEM-768). Standardized in FIPS 203. Equivalent to AES-192 security level. Quantum-safe.",
+            "ml_kem_1024": "Module-Lattice Key Encapsulation Mechanism (ML-KEM-1024). Standardized in FIPS 203. Equivalent to AES-256 security level. Quantum-safe.",
+            "ml_dsa_65": "Module-Lattice Digital Signature Algorithm (ML-DSA-65). Standardized in FIPS 204. Replaces ECDSA/RSA signatures. Quantum-safe.",
+            "ml_dsa_87": "Module-Lattice Digital Signature Algorithm (ML-DSA-87). Standardized in FIPS 204. Maximum security level. Quantum-safe."
+        };
+
+        function addLog(text, type = "info") {
+            const consoleLog = document.getElementById("consoleLog");
+            const time = new Date().toLocaleTimeString();
+            consoleLog.innerHTML += `
+                <div class="log-entry">
+                    <span class="log-time">[${time}]</span>
+                    <span class="log-text ${type}">${text}</span>
+                </div>
+            `;
+            consoleLog.scrollTop = consoleLog.scrollHeight;
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-trigger').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            document.getElementById(`btn-${tabName}`).classList.add('active');
+        }
+
+        function switchChartTab(chartTabName) {
+            document.querySelectorAll('.chart-content').forEach(el => el.style.display = 'none');
+            document.getElementById(`chart-${chartTabName}`).style.display = 'block';
+            
+            document.getElementById('btn-chart-int').classList.remove('active');
+            document.getElementById('btn-chart-mat').classList.remove('active');
+            
+            if(chartTabName === 'interactive-charts') {
+                document.getElementById('btn-chart-int').classList.add('active');
+            } else {
+                document.getElementById('btn-chart-mat').classList.add('active');
+            }
+        }
+
+        function updateKeygenDescription() {
+            const algo = document.getElementById("keygen-algo").value;
+            document.getElementById("algo-description").innerText = algoDescriptions[algo];
+        }
+
+        // 1. Key Generation Call
+        async function generateKeys() {
+            const algo = document.getElementById("keygen-algo").value;
+            const btn = document.getElementById("generateBtn");
+
+            btn.disabled = true;
+            addLog(`COMMAND: GENERATE_KEYPAIR(${algo.toUpperCase()})`, "cmd");
+            
+            try {
+                const response = await fetch("/api/crypto/keys/generate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ algorithm: algo })
+                });
+                
+                if (!response.ok) {
+                    throw new Error("Failed to generate keys from server");
+                }
+                
+                const data = await response.json();
+                generatedKeypair = data;
+                lastSelectedAlgo = algo;
+
+                // Update UI metadata
+                document.getElementById("pub-key-size-label").innerText = `${data.public_key_size_bytes} Bytes`;
+                document.getElementById("priv-key-size-label").innerText = `${data.private_key_size_bytes} Bytes`;
+                document.getElementById("keygen-latency").innerText = `${data.generation_time_ms.toFixed(3)} ms`;
+                
+                const isPQC = algo.includes("ml_");
+                document.getElementById("security-class-label").innerText = isPQC ? "Post-Quantum" : "Classical";
+                document.getElementById("security-class-label").style.color = isPQC ? "var(--accent-cyber)" : "var(--accent-warning)";
+
+                // Animate bars relative to max size (ml_dsa_87 private key ~4.8 KB)
+                const maxBytes = 5000;
+                const pubPct = Math.min((data.public_key_size_bytes / maxBytes) * 100, 100);
+                const privPct = Math.min((data.private_key_size_bytes / maxBytes) * 100, 100);
+                
+                document.getElementById("pub-key-bar").style.width = `${pubPct}%`;
+                document.getElementById("priv-key-bar").style.width = `${privPct}%`;
+                
+                document.getElementById("keygen-results").style.display = "block";
+                
+                addLog(`SUCCESS: Public Key = ${data.public_key_size_bytes}B, Private Key = ${data.private_key_size_bytes}B, Time = ${data.generation_time_ms.toFixed(3)}ms`, "success");
+
+                // Configure sandbox based on category
+                configureSandbox(algo);
+                
+            } catch (err) {
+                addLog(`ERROR: Keygen failed - ${err.message}`, "cmd");
+                alert(`Error generating keypair: ${err.message}`);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function configureSandbox(algo) {
+            document.getElementById("sandbox-initial-message").style.display = "none";
+            
+            const isKEM = algo.includes("kem") || algo.includes("rsa") || algo.includes("ecc");
+            const isSig = algo.includes("dsa");
+            
+            if (isKEM) {
+                document.getElementById("kem-sandbox").style.display = "block";
+                document.getElementById("sig-sandbox").style.display = "none";
+                document.getElementById("kem-output").style.display = "none";
+                document.getElementById("decapBtn").disabled = true;
+            } else if (isSig) {
+                document.getElementById("kem-sandbox").style.display = "none";
+                document.getElementById("sig-sandbox").style.display = "block";
+                document.getElementById("sig-output").style.display = "none";
+                document.getElementById("verifyBtn").disabled = true;
+            }
+            
+            document.getElementById("verification-result-box").style.display = "none";
+        }
+
+        // KEM Operations Sandbox
+        async function runEncapsulation() {
+            if (!generatedKeypair) return;
+            
+            const btn = document.getElementById("encapBtn");
+            btn.disabled = true;
+            addLog(`COMMAND: ENCAPSULATE_SECRET(${lastSelectedAlgo.toUpperCase()})`, "cmd");
+
+            try {
+                const response = await fetch("/api/crypto/encrypt", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        algorithm: lastSelectedAlgo,
+                        public_key_hex: generatedKeypair.public_key_hex
+                    })
+                });
+
+                if(!response.ok) throw new Error("Encapsulation failed");
+
+                const data = await response.json();
+                encapsulatedSecret = data;
+
+                document.getElementById("ct-size-tag").innerText = `${data.ciphertext_size_bytes} Bytes`;
+                document.getElementById("ciphertext-output").innerText = data.ciphertext_hex;
+                document.getElementById("secret-output").innerText = "Awaiting Decapsulation Action...";
+                
+                document.getElementById("kem-output").style.display = "block";
+                document.getElementById("decapBtn").disabled = false;
+                
+                addLog(`SUCCESS: Ciphertext payload of size ${data.ciphertext_size_bytes}B created in ${data.encapsulation_time_ms.toFixed(3)}ms`, "success");
+            } catch (err) {
+                addLog(`ERROR: Encapsulation failed - ${err.message}`, "cmd");
+                alert(err.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function runDecapsulation() {
+            if(!encapsulatedSecret || !generatedKeypair) return;
+            
+            const btn = document.getElementById("decapBtn");
+            btn.disabled = true;
+            addLog(`COMMAND: DECAPSULATE_SECRET(${lastSelectedAlgo.toUpperCase()})`, "cmd");
+
+            try {
+                const response = await fetch("/api/crypto/decrypt", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        algorithm: lastSelectedAlgo,
+                        ciphertext_hex: encapsulatedSecret.ciphertext_hex,
+                        private_key_hex: generatedKeypair.private_key_hex
+                    })
+                });
+
+                if(!response.ok) throw new Error("Decapsulation failed");
+
+                const data = await response.json();
+                
+                const matches = data.shared_secret_hex === encapsulatedSecret.shared_secret_hex;
+                
+                if (matches) {
+                    document.getElementById("secret-output").innerText = data.shared_secret_hex;
+                    addLog(`SUCCESS: Symmetric key agreement confirmed in ${data.decapsulation_time_ms.toFixed(3)}ms`, "success");
+                } else {
+                    document.getElementById("secret-output").innerText = "INTEGRITY ERROR: SHARED SECRET MISMATCH";
+                    addLog(`ERROR: Decapsulated secret mismatch!`, "cmd");
+                }
+
+            } catch (err) {
+                addLog(`ERROR: Decapsulation failed - ${err.message}`, "cmd");
+                alert(err.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // Signature Operations Sandbox
+        async function runSigning() {
+            if(!generatedKeypair) return;
+
+            const btn = document.getElementById("signBtn");
+            const msg = document.getElementById("sig-message").value;
+            btn.disabled = true;
+            addLog(`COMMAND: SIGN_MESSAGE(${lastSelectedAlgo.toUpperCase()})`, "cmd");
+
+            try {
+                const response = await fetch("/api/crypto/sign", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        algorithm: lastSelectedAlgo,
+                        private_key_hex: generatedKeypair.private_key_hex,
+                        message: msg
+                    })
+                });
+
+                if(!response.ok) throw new Error("Signing failed");
+
+                const data = await response.json();
+                signedMessage = data;
+
+                document.getElementById("sig-size-tag").innerText = `${data.signature_size_bytes} Bytes`;
+                document.getElementById("signature-output").innerText = data.signature_hex;
+                
+                document.getElementById("sig-output").style.display = "block";
+                document.getElementById("verifyBtn").disabled = false;
+                document.getElementById("verification-result-box").style.display = "none";
+                
+                addLog(`SUCCESS: Generated digital signature of size ${data.signature_size_bytes}B in ${data.signing_time_ms.toFixed(3)}ms`, "success");
+            } catch (err) {
+                addLog(`ERROR: Signing failed - ${err.message}`, "cmd");
+                alert(err.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function runVerification() {
+            if(!signedMessage || !generatedKeypair) return;
+
+            const btn = document.getElementById("verifyBtn");
+            const msg = document.getElementById("sig-message").value;
+            btn.disabled = true;
+            addLog(`COMMAND: VERIFY_SIGNATURE(${lastSelectedAlgo.toUpperCase()})`, "cmd");
+
+            try {
+                const response = await fetch("/api/crypto/verify", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        algorithm: lastSelectedAlgo,
+                        public_key_hex: generatedKeypair.public_key_hex,
+                        message: msg,
+                        signature_hex: signedMessage.signature_hex
+                    })
+                });
+
+                if(!response.ok) throw new Error("Verification failed");
+
+                const data = await response.json();
+                
+                const box = document.getElementById("verification-result-box");
+                const text = document.getElementById("verification-text");
+                
+                box.style.display = "block";
+                if(data.valid) {
+                    box.style.background = "rgba(16, 185, 129, 0.05)";
+                    box.style.borderColor = "var(--accent-success)";
+                    box.style.color = "#a7f3d0";
+                    text.innerText = `INTEGRITY OK: Signature authenticated successfully in ${data.verification_time_ms.toFixed(3)} ms.`;
+                    addLog(`SUCCESS: Cryptographic signature validated successfully in ${data.verification_time_ms.toFixed(3)}ms`, "success");
+                } else {
+                    box.style.background = "rgba(239, 68, 68, 0.05)";
+                    box.style.borderColor = "var(--accent-danger)";
+                    box.style.color = "#fecaca";
+                    text.innerText = "AUTHENTICATION FAIL: Verification operation returned false.";
+                    addLog(`ERROR: Signature verification failed!`, "cmd");
+                }
+
+            } catch (err) {
+                addLog(`ERROR: Verification failed - ${err.message}`, "cmd");
+                alert(err.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // 2. Benchmarking Suite Call
+        async function executeBenchmarkSuite() {
+            const iters = document.getElementById("benchmark-iterations").value;
+            const loader = document.getElementById("benchmarkLoader");
+            const runBtn = document.getElementById("runBenchmarkBtn");
+            const welcome = document.getElementById("benchmark-welcome");
+            const container = document.getElementById("benchmark-results-container");
+
+            loader.style.display = "flex";
+            welcome.style.display = "none";
+            container.style.display = "none";
+            runBtn.disabled = true;
+
+            try {
+                const response = await fetch(`/api/benchmark/run-and-plot?iterations=${iters}`, {
+                    method: "POST"
+                });
+
+                if(!response.ok) throw new Error("Benchmark execution failed");
+
+                const data = await response.json();
+                
+                // Update Matplotlib plots (add timestamp to bypass browser cache)
+                const ts = new Date().getTime();
+                document.getElementById("mat-keysizes-img").src = `${data.plots[0]}?t=${ts}`;
+                document.getElementById("mat-keygen-img").src = `${data.plots[1]}?t=${ts}`;
+                document.getElementById("mat-ops-img").src = `${data.plots[2]}?t=${ts}`;
+
+                // Process high level metrics
+                computeHighlights(data.results);
+
+                // Populate Table
+                populateBenchmarkTable(data.results);
+                
+                // Populate Interactive JS Charts
+                renderInteractiveCharts(data.results);
+
+                container.style.display = "block";
+
+            } catch (err) {
+                alert(`Error executing benchmark: ${err.message}`);
+                welcome.style.display = "flex";
+            } finally {
+                loader.style.display = "none";
+                runBtn.disabled = false;
+            }
+        }
+
+        function computeHighlights(results) {
+            // Find keygen speedup: ML-KEM-768 vs RSA-2048
+            const mlkeygen = results.find(r => r.algorithm === "ml_kem_768");
+            const rsakeygen = results.find(r => r.algorithm === "rsa2048" && r.category === "kem");
+            
+            if(mlkeygen && rsakeygen) {
+                const speedup = rsakeygen.keygen_time_ms / mlkeygen.keygen_time_ms;
+                document.getElementById("metric-pqc-speedup").innerText = `${speedup.toFixed(1)}x`;
+            }
+
+            // Find KEM Key size factor
+            const rsa_pub = 294; // RSA 2048 DER pub size
+            const ml_pub = 1184; // ML KEM 768 pub size
+            const factor = ml_pub / rsa_pub;
+            document.getElementById("metric-size-overhead").innerText = `+${((factor - 1) * 100).toFixed(0)}%`;
+
+            // Fastest KEM
+            const kems = results.filter(r => r.category === "kem");
+            kems.sort((a,b) => a.encrypt_sign_time_ms - b.encrypt_sign_time_ms);
+            if(kems.length > 0) {
+                document.getElementById("metric-fastest-kem").innerText = kems[0].algorithm.toUpperCase();
+            }
+        }
+
+        function populateBenchmarkTable(results) {
+            const tbody = document.getElementById("benchmark-table-body");
+            tbody.innerHTML = "";
+
+            results.forEach(row => {
+                const isPQC = row.algorithm.includes("ml_") || row.algorithm.includes("kyber") || row.algorithm.includes("dilithium");
+                const algoClass = isPQC ? "code-tag" : "code-tag classical";
+                const categoryClass = `tag-category ${row.category}`;
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td><span class="${algoClass}">${row.algorithm.toUpperCase()}</span></td>
+                        <td><span class="${categoryClass}">${row.category.toUpperCase()}</span></td>
+                        <td><strong>${row.keygen_time_ms.toFixed(3)} ms</strong></td>
+                        <td>${row.encrypt_sign_time_ms.toFixed(3)} ms</td>
+                        <td>${row.decrypt_verify_time_ms.toFixed(3)} ms</td>
+                        <td style="color:var(--text-secondary);">${row.pub_key_size_bytes.toLocaleString()} B</td>
+                        <td style="color:var(--text-secondary);">${row.priv_key_size_bytes.toLocaleString()} B</td>
+                        <td><strong>${row.output_size_bytes.toLocaleString()} B</strong></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderInteractiveCharts(results) {
+            // Destroy existing charts to prevent rendering glitches on re-run
+            if(keysizesChart) keysizesChart.destroy();
+            if(keygenChart) keygenChart.destroy();
+            if(operationsChart) operationsChart.destroy();
+
+            const kemRes = results.filter(r => r.category === 'kem');
+            const sigRes = results.filter(r => r.category === 'sig');
+
+            const labels = results.map(r => r.algorithm.toUpperCase());
+            const uniqueAlgos = [...new Set(labels)];
+
+            // Theme colors
+            Chart.defaults.color = '#9ca3af';
+            Chart.defaults.font.family = "'Inter', sans-serif";
+
+            // 1. Chart: Key Sizes (Logarithmic)
+            const ctxSizes = document.getElementById('js-keysizes-chart').getContext('2d');
+            keysizesChart = new Chart(ctxSizes, {
+                type: 'bar',
+                data: {
+                    labels: kemRes.map(r => r.algorithm.toUpperCase()),
+                    datasets: [
+                        {
+                            label: 'Public Key (Bytes)',
+                            data: kemRes.map(r => r.pub_key_size_bytes),
+                            backgroundColor: '#0891b2',
+                            borderWidth: 0,
+                            borderRadius: 3
+                        },
+                        {
+                            label: 'Private Key (Bytes)',
+                            data: kemRes.map(r => r.priv_key_size_bytes),
+                            backgroundColor: '#4f46e5',
+                            borderWidth: 0,
+                            borderRadius: 3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: { display: true, text: 'Key Size Distribution (KEM) - Log Scale', color: '#ffffff', font: { size: 14, weight: 'bold' } },
+                        legend: { position: 'top' }
+                    },
+                    scales: {
+                        y: {
+                            type: 'logarithmic',
+                            grid: { color: 'rgba(255, 255, 255, 0.03)' },
+                            title: { display: true, text: 'Bytes' }
+                        },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // 2. Chart: Key Gen Latencies
+            const ctxKeygen = document.getElementById('js-keygen-chart').getContext('2d');
+            keygenChart = new Chart(ctxKeygen, {
+                type: 'bar',
+                data: {
+                    labels: uniqueAlgos,
+                    datasets: [{
+                        label: 'KeyGen Time (ms)',
+                        data: uniqueAlgos.map(label => {
+                            const match = results.find(r => r.algorithm.toUpperCase() === label);
+                            return match ? match.keygen_time_ms : 0;
+                        }),
+                        backgroundColor: uniqueAlgos.map(l => l.includes('ML_') ? '#059669' : '#d97706'),
+                        borderWidth: 0,
+                        borderRadius: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: { display: true, text: 'Average Keypair Generation Latency', color: '#ffffff', font: { size: 14, weight: 'bold' } },
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: 'rgba(255, 255, 255, 0.03)' },
+                            title: { display: true, text: 'Milliseconds' }
+                        },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // 3. Chart: Operations Speed
+            const ctxOps = document.getElementById('js-operations-chart').getContext('2d');
+            operationsChart = new Chart(ctxOps, {
+                type: 'bar',
+                data: {
+                    labels: kemRes.map(r => r.algorithm.toUpperCase()),
+                    datasets: [
+                        {
+                            label: 'Encapsulate / Encrypt (ms)',
+                            data: kemRes.map(r => r.encrypt_sign_time_ms),
+                            backgroundColor: '#3b82f6',
+                            borderRadius: 3
+                        },
+                        {
+                            label: 'Decapsulate / Decrypt (ms)',
+                            data: kemRes.map(r => r.decrypt_verify_time_ms),
+                            backgroundColor: '#10b981',
+                            borderRadius: 3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: { display: true, text: 'KEM Exchange Transaction Latency', color: '#ffffff', font: { size: 14, weight: 'bold' } },
+                        legend: { position: 'top' }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: 'rgba(255, 255, 255, 0.03)' },
+                            title: { display: true, text: 'Milliseconds' }
+                        },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+        
+        // Initialize descriptions
+        updateKeygenDescription();
+    </script>
+</body>
+</html>
